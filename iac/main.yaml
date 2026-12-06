@@ -68,8 +68,9 @@ Parameters:
   # (ID e IP nuevos, modelo descargado de nuevo). Paso el 6-dic-2026 en el primer
   # deploy desde Jenkins. Para actualizar la AMI de forma deliberada:
   #   aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text
-  # y desplegar con --parameter-overrides ImagenId=<ami>.
-  ImagenId:
+  # y desplegar con --parameter-overrides AmiId=<ami>.
+  # (Se llama AmiId y no ImagenId para no heredar el valor viejo del stack, que era la ruta de SSM.)
+  AmiId:
     Type: AWS::EC2::Image::Id
     Default: ami-03131b864b200af53
     Description: AMI de Amazon Linux 2023 (us-east-1), fijada para que un deploy no reemplace la EC2.
@@ -284,7 +285,7 @@ Resources:
     Type: AWS::EC2::Instance
     Condition: UsaOllama
     Properties:
-      ImageId: !Ref ImagenId
+      ImageId: !Ref AmiId
       InstanceType: !Ref TipoInstancia
       IamInstanceProfile: !Ref InstanceProfileName
       SubnetId: !Ref SubnetPublica
@@ -456,6 +457,10 @@ Outputs:
       Ejecuta este comando o iac/url-demo.sh para obtener la URL vigente.
     Condition: UsaOllama
     Value: !Sub "aws ec2 describe-instances --instance-ids ${InstanciaApp} --query Reservations[0].Instances[0].PublicIpAddress --output text"
+
+  AmiInstancia:
+    Description: AMI fija de la EC2 (parametro AmiId); cambiarla reemplaza la instancia
+    Value: !Ref AmiId
 
   IdInstancia:
     Description: ID de la instancia para stop/start

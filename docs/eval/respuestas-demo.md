@@ -1,6 +1,6 @@
 # Respuestas reales de la demo (3 buenas y 1 fallida con mejora)
 
-Capturadas el **6 de diciembre de 2026** contra la instancia desplegada (`http://3.227.18.191/`, stack `gtn-equipo-8`),
+Capturadas el **6 de diciembre de 2026** contra la instancia desplegada (`http://3.227.18.191/`, instancia `i-02569431925a36c13` del stack `gtn-equipo-8`; ese mismo día el primer deploy desde Jenkins reemplazó la instancia, ver `iac/main.yaml` → `AmiId`),
 con `POST /api/chat` en la sesión `demo-sustentacion-20261206`. Son las salidas **reales** del modelo
 (qwen2.5:1.5b-instruct en Ollama), copiadas del JSON sin editar. El mismo turno queda en el
 historial: `GET /api/historial/demo-sustentacion-20261206` devuelve los 8 mensajes (4 preguntas y 4 respuestas).

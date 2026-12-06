@@ -77,7 +77,7 @@ desde el primer segundo y los dos workers leen el mismo valor de SSM.
 |---|---|---|
 | Puertos abiertos | Solo **TCP 80** desde `0.0.0.0/0` | `describe-security-groups` (§6) |
 | SSH | **No existe**: puerto 22 cerrado, sin llaves ni key pair | Igual |
-| Administración | SSM Session Manager (la EC2 inicia la conexión hacia afuera) | `aws ssm start-session --target i-02569431925a36c13` |
+| Administración | SSM Session Manager (la EC2 inicia la conexión hacia afuera) | `aws ssm start-session --target i-0af475deb13294bb1` |
 | Salida | Libre, necesaria para `dnf`, Docker Hub y la descarga del modelo | Regla egress `-1` |
 | Metadatos | **IMDSv2 obligatorio** (`HttpTokens: required`) y `hop limit 2` para el contenedor | `MetadataOptions` en `iac/main.yaml` |
 | Servicios expuestos | Solo la app; Ollama **no publica puertos** (solo red interna de compose) | `docker-compose.yml` |
@@ -255,8 +255,8 @@ aws ssm put-parameter --name /gtn/equipo-8/admin-token --type SecureString \
 #    cd /opt/gtn/src/app && docker compose restart app
 
 # 3. Si se comprometió la instancia: aislarla y recrearla
-aws ec2 stop-instances --instance-ids i-02569431925a36c13
-aws ec2 modify-instance-attribute --instance-id i-02569431925a36c13 \
+aws ec2 stop-instances --instance-ids i-0af475deb13294bb1
+aws ec2 modify-instance-attribute --instance-id i-0af475deb13294bb1 \
   --groups sg-xxxxxxxx          # SG sin reglas de entrada
 aws cloudformation delete-stack --stack-name gtn-equipo-8    # recrear desde el template
 
