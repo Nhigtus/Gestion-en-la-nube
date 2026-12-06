@@ -63,10 +63,16 @@ Parameters:
       - t3.medium
     Description: t3.micro = 1 GB (no alcanza para el modelo), t3.small = 2 GB, t3.medium = 4 GB.
 
+  # AMI FIJA a proposito. Antes se resolvia desde SSM (siempre la ultima AL2023):
+  # cada vez que AWS publicaba una AMI nueva, cualquier deploy REEMPLAZABA la EC2
+  # (ID e IP nuevos, modelo descargado de nuevo). Paso el 6-dic-2026 en el primer
+  # deploy desde Jenkins. Para actualizar la AMI de forma deliberada:
+  #   aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text
+  # y desplegar con --parameter-overrides ImagenId=<ami>.
   ImagenId:
-    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
-    Default: /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64
-    Description: AMI de Amazon Linux 2023 (se resuelve desde SSM, siempre la ultima).
+    Type: AWS::EC2::Image::Id
+    Default: ami-03131b864b200af53
+    Description: AMI de Amazon Linux 2023 (us-east-1), fijada para que un deploy no reemplace la EC2.
 
   InstanceProfileName:
     Type: String

@@ -21,7 +21,7 @@ pipeline {
     timestamps()
     disableConcurrentBuilds()
     buildDiscarder(logRotator(numToKeepStr: '20'))
-    timeout(time: 40, unit: 'MINUTES')
+    timeout(time: 60, unit: 'MINUTES')
   }
 
   parameters {
@@ -148,12 +148,19 @@ pipeline {
               echo "La instancia está '$ESTADO': se omite la actualización (se aplicará al encenderla)."
               exit 0
             fi
+            # Si la EC2 es nueva (primer arranque), el UserData sigue instalando Docker,
+            # clonando el repo y descargando el modelo: se espera a que termine (máx. 20 min).
             CMD=$(aws ssm send-command --instance-ids "$ID" \
               --document-name AWS-RunShellScript \
+              --timeout-seconds 1800 \
               --comment "jenkins build $BUILD_NUMBER" \
-              --parameters 'commands=["set -e","cd /opt/gtn/src","git fetch --depth 1 origin '"$RAMA_APP"'","git reset --hard FETCH_HEAD","cd app","docker compose up -d --build app","for i in $(seq 1 30); do curl -fsS http://localhost/health && exit 0; sleep 2; done; exit 1"]' \
+              --parameters 'executionTimeout=["1800"],commands=["set -e","for i in $(seq 1 120); do grep -q \\"GTN bootstrap terminado\\" /var/log/gtn-bootstrap.log 2>/dev/null && break; sleep 10; done","grep -q \\"GTN bootstrap terminado\\" /var/log/gtn-bootstrap.log","cd /opt/gtn/src","git fetch --depth 1 origin '"$RAMA_APP"'","git reset --hard FETCH_HEAD","cd app","docker compose up -d --build app","for i in $(seq 1 30); do curl -fsS http://localhost/health && exit 0; sleep 2; done; exit 1"]' \
               --query Command.CommandId --output text)
-            aws ssm wait command-executed --command-id "$CMD" --instance-id "$ID" || true
+            # El waiter de la CLI se rinde a los ~100 s: se consulta el estado en un bucle propio.
+            for i in $(seq 1 130); do
+              ST=$(aws ssm get-command-invocation --command-id "$CMD" --instance-id "$ID" --query Status --output text 2>/dev/null || echo Pending)
+              case "$ST" in Pending|InProgress|Delayed) sleep 15 ;; *) break ;; esac
+            done
             aws ssm get-command-invocation --command-id "$CMD" --instance-id "$ID" \
               --query '[Status,StandardOutputContent,StandardErrorContent]' --output text
             test "$(aws ssm get-command-invocation --command-id "$CMD" --instance-id "$ID" --query Status --output text)" = "Success"
