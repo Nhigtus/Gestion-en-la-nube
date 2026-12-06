@@ -348,7 +348,8 @@ aws cloudformation describe-stacks --stack-name gtn-equipo-8 \
   --query 'Stacks[0].[StackStatus,Outputs]' --output yaml
 ```
 
-Outputs esperados: `UrlDemo`, `IpPublica`, `PanelAdmin`, `ParametroTokenAdmin`, nombres de tablas.
+Outputs esperados: `ComandoUrlDemo`, `IdInstancia`, `ParametroTokenAdmin`, nombres de tablas.
+La URL vigente del chat y del panel se obtiene con `./iac/url-demo.sh` (la IP cambia en cada arranque).
 
 ---
 

@@ -120,6 +120,11 @@ def test_admin_sin_token_responde_401(cliente):
         assert cliente.get(ruta).status_code == 401
 
 
+def test_admin_token_en_query_string_no_se_acepta(cliente, token_admin):
+    r = cliente.get(f"/api/admin/faqs?token={token_admin}")
+    assert r.status_code == 401
+
+
 def test_admin_token_invalido_responde_401(cliente, token_admin):
     r = cliente.get("/api/admin/faqs", headers={"X-Admin-Token": "otro"})
     assert r.status_code == 401
@@ -264,3 +269,6 @@ def test_uso_del_mes_calcula_porcentaje_y_promedio(monkeypatch):
     assert u["restante_usd"] == 7.5
     assert u["costo_promedio"] == 0.25
     assert u["consultas_restantes"] == u["max_consultas"] - 10
+    # costo por consulta con infraestructura: (7.82 + 2.5) / 10
+    assert u["costo_por_consulta_real_usd"] == round((float(store.COSTO_INFRA_MES_USD) + 2.5) / 10, 6)
+    assert u["costo_por_consulta_escenario_usd"] == round(float(store.COSTO_INFRA_MES_USD) / 10000, 6)

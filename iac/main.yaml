@@ -443,15 +443,13 @@ Resources:
               Address: !Ref TopicoAlertasGasto
 
 Outputs:
-  UrlDemo:
-    Description: URL publica del chat (http)
+  ComandoUrlDemo:
+    Description: >
+      La IP publica cambia al detener/encender, asi que la URL no se guarda como Output
+      (un Output con PublicIp queda desactualizado y rompe el deploy con la EC2 apagada).
+      Ejecuta este comando o iac/url-demo.sh para obtener la URL vigente.
     Condition: UsaOllama
-    Value: !Sub "http://${InstanciaApp.PublicIp}/"
-
-  IpPublica:
-    Description: IP publica de la EC2 (cambia al detener/encender)
-    Condition: UsaOllama
-    Value: !GetAtt InstanciaApp.PublicIp
+    Value: !Sub "aws ec2 describe-instances --instance-ids ${InstanciaApp} --query Reservations[0].Instances[0].PublicIpAddress --output text"
 
   IdInstancia:
     Description: ID de la instancia para stop/start
@@ -481,11 +479,6 @@ Outputs:
     Value: !Ref TablaUso
     Export:
       Name: !Sub "${AWS::StackName}-TablaUso"
-
-  PanelAdmin:
-    Description: Panel para mantener la base de FAQ (el token se lee de SSM)
-    Condition: UsaOllama
-    Value: !Sub "http://${InstanciaApp.PublicIp}/admin"
 
   ParametroTokenAdmin:
     Description: Parametro SSM (SecureString) con el token del panel; no esta en el repo

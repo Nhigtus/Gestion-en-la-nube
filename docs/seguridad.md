@@ -94,7 +94,7 @@ Riesgo aceptado: el sitio va por **HTTP sin TLS**. En producción se pondría AL
 |---|---|
 | Cifrado en reposo | `SSESpecification: SSEEnabled: true` en las 4 tablas |
 | Cifrado del disco | Volumen EBS gp3 `Encrypted: true` |
-| Retención | Historial con TTL (`expira`, 7 días) → se borra solo |
+| Retención | Historial con TTL (`expira`, 30 días) → se borra solo |
 | Datos personales | No se piden nombre, correo ni documento; solo el texto de la pregunta y un `sesion` aleatorio del navegador |
 | Acceso | Solo la app, con el instance profile; no hay acceso público a las tablas |
 | Borrado | `DeletionPolicy: Delete` en las tablas + `DeleteOnTermination` en el disco |

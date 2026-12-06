@@ -51,17 +51,19 @@ aws cloudformation deploy ...   # mismo comando: es idempotente
 
 Los cambios de infraestructura entran por PR; el CI corre `cfn-lint` y un `change set` manual antes de aplicar.
 
-> **Importante al actualizar con la EC2 detenida:** los Outputs `UrlDemo`, `IpPublica` y `PanelAdmin`
-> usan `!GetAtt InstanciaApp.PublicIp`. Una instancia apagada no tiene IP pública, así que el update
-> falla con `Attribute 'PublicIp' does not exist` y CloudFormation hace rollback. Enciende la
-> instancia antes de desplegar y vuelve a apagarla después:
+> **URL de la demo:** la IP pública cambia cada vez que la EC2 se detiene y se enciende. Antes el
+> stack la publicaba en los Outputs `UrlDemo`, `IpPublica` y `PanelAdmin` (`!GetAtt InstanciaApp.PublicIp`),
+> pero esos valores solo se refrescan al actualizar el stack: quedaban viejos y, con la instancia
+> apagada, el update fallaba con `Attribute 'PublicIp' does not exist`. Desde diciembre de 2026 se
+> quitaron y la URL vigente se obtiene en vivo:
 >
 > ```bash
-> aws ec2 start-instances --instance-ids <IdInstancia>
-> aws ec2 wait instance-running --instance-ids <IdInstancia>
-> aws cloudformation deploy ...   # mismo comando
-> aws ec2 stop-instances --instance-ids <IdInstancia>
+> ./iac/url-demo.sh            # imprime Chat y Panel con la IP actual
 > ```
+>
+> El Output `ComandoUrlDemo` trae el comando equivalente. Ya se puede desplegar con la EC2 apagada.
+> No se usa una Elastic IP porque cobra USD 0,005/h también con la instancia apagada (≈ 3,65/mes) y
+> el total pasaría del tope de USD 10.
 
 > La EC2 exige **IMDSv2** (`HttpTokens: required`) con `HttpPutResponseHopLimit: 2`, definido en
 > `MetadataOptions`. Es lo que permite que el contenedor de la app obtenga las credenciales de
@@ -103,7 +105,7 @@ cifrado (`SecureString`) en SSM, en la ruta del Output `ParametroTokenAdmin`
 ```bash
 aws ssm get-parameter --name /gtn/equipo-8/admin-token \
   --with-decryption --query Parameter.Value --output text
-# abrir http://<IpPublica>/admin y pegar el token
+# abrir la URL del panel que imprime ./iac/url-demo.sh y pegar el token
 ```
 
 Rotarlo cuando haga falta (el contenedor lo relee al reiniciar):
@@ -135,7 +137,7 @@ aws ec2 describe-instances --instance-ids <IdInstancia> \
   --query 'Reservations[].Instances[].[State.Name,PublicIpAddress]' --output table
 ```
 
-> La IP pública cambia al detener/encender: el Output `UrlDemo` se consulta después de arrancar.
+> La IP pública cambia al detener/encender: después de arrancar, ejecuta `./iac/url-demo.sh`.
 > Los contenedores vuelven solos (`restart: unless-stopped` + Docker habilitado en el arranque),
 > pero la app puede tardar 1-2 min y el modelo se recarga en la primera consulta.
 
@@ -161,8 +163,8 @@ aws ec2 describe-instances --filters "Name=tag:Equipo,Values=equipo-8" \
 
 | Fase | Recursos con costo | USD/mes |
 |---|---|---|
-| Stack completo, EC2 8 h/día | t3.small 240 h (4,99) + EBS 20 GB (1,60) + DynamoDB (~0,03) | **≈ 6,62** |
-| Stack completo, EC2 24/7 | t3.small 730 h (15,18) + EBS (1,60) + DynamoDB (0,03) | ≈ 16,81 |
+| Stack completo, EC2 8 h/día | t3.small 240 h (4,99) + EBS 20 GB (1,60) + IPv4 pública 240 h (1,20) + DynamoDB (~0,03) | **≈ 7,82** |
+| Stack completo, EC2 24/7 | t3.small 730 h (15,18) + EBS (1,60) + IPv4 (3,65) + DynamoDB (0,03) | ≈ 20,46 |
 | Sólo datos (EC2 apagada todo el mes) | DynamoDB | ≈ 0,03 |
 | Arquitectura objetivo con Bedrock | Lambda + API Gateway + DynamoDB + Bedrock | ≈ 1,50 |
 
@@ -176,5 +178,5 @@ El laboratorio tiene además su propio límite de crédito por cuenta.
 | No se pueden crear roles IAM (`iam:CreateRole` denegado) | Parámetro `InstanceProfileName` (default `LabInstanceProfile`) y Lambda con `LabRole` |
 | Bedrock denegado | Parámetro `ProveedorLLM=ollama` y modelo en contenedor |
 | Sesión de 4 h y crédito limitado | `DeletionPolicy: Delete`, EC2 apagable, sin NAT ni ALB |
-| La IP pública cambia | El Output `UrlDemo` se lee después de cada arranque |
+| La IP pública cambia | `./iac/url-demo.sh` la consulta en vivo después de cada arranque |
 | Sin clave SSH ni puerto 22 | Acceso sólo por SSM Session Manager |

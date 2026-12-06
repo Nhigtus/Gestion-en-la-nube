@@ -70,7 +70,7 @@ y revisión de los seis pilares de AWS Well-Architected. El detalle de cada deci
 | Persistencia | DynamoDB (4 tablas) | FAQ, historial, no respondidas, uso | Sin servidor, on-demand, TTL en historial |
 | Secretos | SSM SecureString | Token del panel | Cero secretos en el repo; rotación sin desplegar |
 | Control de gasto | Budgets + contador + rate limit | Avisar, cortar y amortiguar | Tres capas independientes |
-| Entrega | GitHub Actions | Lint, tests, build, evaluación | Calidad medida en cada PR |
+| Entrega | Jenkins (`Jenkinsfile`) + GitHub Actions | Jenkins: lint, tests, build, evaluación y despliegue; Actions: chequeo de cada PR | Calidad medida en cada cambio y despliegue reproducible |
 | Infraestructura | CloudFormation (`iac/main.yaml`) | Reproducir todo desde cero | Un comando crea y destruye el entorno |
 
 ## 3. Flujo de una consulta
@@ -87,7 +87,7 @@ POST /api/chat {mensaje, sesion}
   │       └─ vocabulario desconocido y no coincide la pregunta ► igual que arriba
   ├─ 5. prompt = reglas + 3 FAQ + últimos 4 turnos
   ├─ 6. Ollama (timeout 120 s, 300 tokens, temperatura 0.2)
-  ├─ 7. guardar turno (Conversaciones, TTL 7 días) y sumar tokens/costo (Uso)
+  ├─ 7. guardar turno (Conversaciones, TTL 30 días) y sumar tokens/costo (Uso)
   └─ 8. responder {respuesta, latencia_ms, tokens, costo_usd, fuentes}
 ```
 
@@ -168,7 +168,7 @@ está preparado (`PROVEEDOR_LLM=bedrock|ollama`), solo falta que la cuenta permi
 |---|---|---|
 | Latencia ~20 s por consulta | No cumple p95 < 8 s | Aceptada y documentada; se resuelve con Bedrock |
 | Un solo servidor | Punto único de falla | Mitigado con reinicio automático; se resuelve con serverless |
-| 24/7 depende de dejar la EC2 encendida | Costo ≈ USD 16,81/mes si no se apaga | Procedimiento de apagado en la guía |
+| 24/7 depende de dejar la EC2 encendida | Costo ≈ USD 20,46/mes si no se apaga | Procedimiento de apagado en la guía |
 | Token compartido en el panel | Sin usuarios ni roles | Suficiente para el alcance; Cognito en la versión objetivo |
 | HTTP sin TLS | Tráfico en claro | Demo académica; en producción ALB + ACM o CloudFront |
 | `LabRole` amplio | No hay mínimo privilegio real | Impuesto por el laboratorio; ver `docs/seguridad.md` |
