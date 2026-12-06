@@ -321,7 +321,12 @@ Resources:
             ln -sf /usr/libexec/docker/cli-plugins/docker-compose /usr/bin/docker-compose
 
             # buildx: `docker compose build` lo exige (AL2023 no lo trae)
-            BUILDX=$(curl -s https://api.github.com/repos/docker/buildx/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4)
+            # Ojo con pipefail: grep -m1 cierra la tuberia, curl muere por SIGPIPE y
+            # `set -e` abortaba TODO el arranque (paso el 6-dic-2026). Por eso `|| true`.
+            # Se descarga siempre: el buildx que trae el paquete docker de AL2023 es
+            # anterior a 0.17 y `docker compose build` lo rechaza.
+            BUILDX=$(curl -s https://api.github.com/repos/docker/buildx/releases/latest | grep -m1 '"tag_name"' | cut -d'"' -f4 || true)
+            if [ -z "$BUILDX" ]; then BUILDX=v0.39.1; fi
             if [ -n "$BUILDX" ]; then
               curl -sSL "https://github.com/docker/buildx/releases/download/$BUILDX/buildx-$BUILDX.linux-amd64" \
                 -o /usr/libexec/docker/cli-plugins/docker-buildx

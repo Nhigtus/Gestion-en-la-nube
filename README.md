@@ -6,7 +6,7 @@
 |---|---|
 | Proyecto | **08** — Chat de FAQ con IA para aspirantes |
 | Equipo | `equipo-8` |
-| Integrantes | Juan Esteban Valencia — 1004735345 · Juan Hineztroza — código pendiente |
+| Integrantes | Juan Esteban Valencia — 1004735345 · Juan Hineztroza — 1060647384 |
 | Curso | GTN-2026-2 · Ambiente `lab` · Región `us-east-1` |
 | URL demo | **http://50.17.132.214/** (panel: `/admin`) — vigente en la sesión del laboratorio del 6-dic-2026. La IP cambia cada vez que el lab enciende la EC2: la actual se obtiene con `./iac/url-demo.sh` |
 | Costo mensual estimado | **≈ USD 7,82** con la EC2 encendida 8 h/día, IPv4 pública incluida (objetivo: ≤ USD 10) · ≈ USD 0,00078 por consulta con 10 000 consultas/mes |
