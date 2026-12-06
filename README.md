@@ -8,8 +8,8 @@
 | Equipo | `equipo-8` |
 | Integrantes | Juan Esteban Valencia — 1004735345 · Juan Hineztroza — código pendiente |
 | Curso | GTN-2026-2 · Ambiente `lab` · Región `us-east-1` |
-| URL demo | _sale en el Output `UrlDemo` del stack_ |
-| Costo mensual estimado | **≈ USD 6,63** con la EC2 encendida 8 h/día (objetivo: ≤ USD 10) |
+| URL demo | **http://50.17.132.214/** (panel: `/admin`) — vigente en la sesión del laboratorio del 6-dic-2026. La IP cambia cada vez que el lab enciende la EC2: la actual se obtiene con `./iac/url-demo.sh` |
+| Costo mensual estimado | **≈ USD 7,82** con la EC2 encendida 8 h/día, IPv4 pública incluida (objetivo: ≤ USD 10) · ≈ USD 0,00078 por consulta con 10 000 consultas/mes |
 | Despliegue | `aws cloudformation deploy --template-file iac/main.yaml --stack-name gtn-equipo-8 --capabilities CAPABILITY_NAMED_IAM --parameter-overrides NombreEquipo=equipo-8 NumeroProyecto=08` |
 
 ## 🧩 El problema
@@ -66,14 +66,14 @@ y el análisis están en `docs/decisiones.md`.
 | Recuperación | TF-IDF local sobre las FAQ | Embeddings + vector DB | 50 FAQ caben en el prompt; cero costo y menos piezas |
 | Historial | DynamoDB (sesión + timestamp) | Sólo memoria del navegador | Persistencia y evidencia para la demo |
 | Acceso a la EC2 | SSM Session Manager | SSH con puerto 22 | Sin puerto abierto ni llaves que rotar |
-| CI | GitHub Actions | Jenkins en la EC2 | Gratis en repo público, sin servidor que mantener |
+| CI/CD | Jenkins (`Jenkinsfile`) + GitHub Actions en cada PR | Solo uno de los dos | Jenkins es el pipeline del curso (lint, tests, evaluación y deploy); Actions da retroalimentación gratis en el PR |
 | Tope de gasto | AWS Budgets con alertas 80 %/100 % + contador en DynamoDB + rate limit | Sólo confiar en el panel de AWS | Tres barreras independientes, sin suscripciones ni correos |
 | Token del panel | Generado al azar y guardado en SSM SecureString | Token en `.env` o en la plantilla | Cero secretos en el repo y sin despliegue extra |
 | Evaluación de calidad | Set de 10 preguntas en el CI, mínimo 8/10 | Revisión manual del prompt | Detecta regresiones antes de mezclar |
 
 ## 💰 Costos
 
-Ver `docs/costos.md`. **≈ USD 6,63/mes** con la EC2 8 h/día; **≈ USD 16,81/mes** si queda 24/7.
+Ver `docs/costos.md`. **≈ USD 7,82/mes** con la EC2 8 h/día; **≈ USD 20,46/mes** si queda 24/7 (EC2 + EBS + IPv4 pública + DynamoDB).
 Esa diferencia es la razón por la que la arquitectura objetivo es serverless: con Bedrock el mismo
 tráfico cuesta ≈ USD 1,50 y sí puede estar 24/7.
 
@@ -175,6 +175,13 @@ aws cloudformation deploy \
 ```
 
 Detalle, costos, cómo detener y cómo destruir en `iac/README.md`.
+
+## 🔁 Pipeline Jenkins
+
+`Jenkinsfile` en la raíz: **cfn-lint → pytest → build + smoke test → evaluación de calidad (≥ 8/10)
+→ `aws cloudformation deploy` → actualización de la app por SSM → verificación en línea**.
+Configuración y credenciales del laboratorio en `docs/jenkins.md`; evidencia de una ejecución real
+en `docs/eval/jenkins-ejecucion.md`. GitHub Actions sigue corriendo cfn-lint, tests y la evaluación en cada PR.
 
 ## 📅 Estado de hitos
 

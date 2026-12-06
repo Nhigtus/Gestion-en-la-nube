@@ -48,7 +48,7 @@ AWS Budgets (tope USD 10) · SNS (sin suscriptores) · SSM (token del panel)
 | **CloudFormation** | Servicio de AWS que crea recursos a partir de un archivo de texto (infraestructura como código). Si el archivo describe 12 recursos, crea los 12 en orden y los borra juntos. | `iac/main.yaml` |
 | **Stack** | Una instancia concreta de ese template, con nombre propio y estado (`CREATE_COMPLETE`, `UPDATE_COMPLETE`…). Permite actualizar y borrar todo como una unidad. | `gtn-equipo-8` |
 | **Parameters** | Valores de entrada del template, para no repetir datos ni hardcodear. | `NombreEquipo`, `TopeGastoUSD`, `TipoInstancia`… |
-| **Outputs** | Valores que el stack devuelve al terminar (URL, IP, nombre de tablas). Se leen con `describe-stacks`. | `UrlDemo`, `IpPublica`, `PanelAdmin`, `ParametroTokenAdmin` |
+| **Outputs** | Valores que el stack devuelve al terminar (URL, IP, nombre de tablas). Se leen con `describe-stacks`. | `ComandoUrlDemo`, `IdInstancia`, `ParametroTokenAdmin` (la URL vigente sale de `iac/url-demo.sh`) |
 | **Tags** | Etiquetas clave/valor en cada recurso. Sirven para filtrar, auditar y para la rúbrica. | `Curso`, `Equipo`, `Proyecto`, `Ambiente` en **todos** los recursos |
 | **UserData** | Script que la EC2 ejecuta **una sola vez**, en su primer arranque. Es el "instalador" del servidor. | Instala Docker, crea swap, clona el repo, escribe `.env`, hace `docker compose up` y descarga el modelo |
 | **Instance Profile** | "Carné" que le da credenciales de IAM a la EC2 para hablar con otros servicios. | `LabInstanceProfile` (preexistente del laboratorio) |
@@ -174,7 +174,7 @@ que se le entrega; la decisión de "no sé" la toma el código, no el modelo.
 
 ### Paso 8 — Historial y costo por consulta (PR #15)
 
-Cada turno se guarda con `sesion` + `ts` y TTL de 7 días. El prompt incluye los últimos turnos para
+Cada turno se guarda con `sesion` + `ts` y TTL de 30 días. El prompt incluye los últimos turnos para
 que se entiendan los seguimientos ("¿y el de posgrado?"). En `Uso` se acumulan tokens de entrada y
 salida, consultas y costo, y el chat muestra el gasto del mes en el pie.
 
@@ -201,7 +201,7 @@ para que el token exista desde el primer segundo y no dependa de la primera peti
 ### Paso 11 — Quitar lo que no se usaba (PR #19)
 
 Se eliminaron un bucket S3 y un log group de CloudWatch que no aportaban a la demo. Los logs viven
-en la EC2 (`docker logs`) y el costo bajó a **≈ USD 6,62/mes** con 8 h/día.
+en la EC2 (`docker logs`) y el costo bajó a **≈ USD 6,62/mes** con 8 h/día (≈ 7,82 al sumar la IPv4 pública, corregido en diciembre de 2026).
 
 Concepto: **cada recurso se justifica**. Lo que no se usa se borra, incluso si "suena bien" tenerlo.
 
@@ -226,7 +226,8 @@ Ninguna capa depende de las otras.
 
 ### Paso 13 — CI con evaluación de calidad (PR #12, #16, #18)
 
-Tres jobs en GitHub Actions:
+Tres jobs en GitHub Actions (chequeo rápido de cada PR). El pipeline oficial del curso es el
+`Jenkinsfile`, que repite estas etapas y además despliega y verifica en línea (ver `docs/jenkins.md`):
 
 | Job | Qué hace | Falla si |
 |---|---|---|
@@ -251,7 +252,7 @@ pone rojo antes de mezclarse.
 | HU-04 preguntas sin respuesta | ✅ pestaña + conversión a FAQ |
 | HU-03 tope de gasto | ✅ presupuesto + contador + rate limit, probado en vivo |
 | Evaluación automática | ✅ 10/10, 0 alucinaciones, en el CI |
-| Costo | ✅ ≈ USD 6,62/mes con 8 h/día (≤ USD 10) |
+| Costo | ✅ ≈ USD 7,82/mes con 8 h/día, IPv4 incluida (≤ USD 10) |
 | RNF p95 < 8 s | ❌ no se cumple con inferencia en CPU: ~20 s por respuesta, 20–40 s la primera |
 | 24/7 real | ⚠️ depende de dejar la EC2 encendida; la arquitectura objetivo (Lambda + Bedrock) sí lo permite |
 

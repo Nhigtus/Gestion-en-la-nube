@@ -186,8 +186,7 @@ def _token_peticion() -> str | None:
     return (
         request.headers.get("X-Admin-Token")
         or (request.get_json(silent=True) or {}).get("token")
-        or request.args.get("token")
-    )
+    )  # nunca por query string: quedaría en logs e historial del navegador
 
 
 def _exigir_admin():

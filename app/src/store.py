@@ -20,6 +20,11 @@ TOPE_USD = Decimal(os.getenv("TOPE_GASTO_USD", "10"))
 MAX_CONSULTAS_MES = int(os.getenv("MAX_CONSULTAS_MES", "5000"))
 DIAS_HISTORIAL = 30
 
+# Con Ollama el modelo no cobra por token: el costo real es la infraestructura
+# encendida. Estimado de docs/costos.md (EC2 t3.small 8 h/día + EBS + IPv4 + DynamoDB).
+COSTO_INFRA_MES_USD = Decimal(os.getenv("COSTO_INFRA_MES_USD", "7.82"))
+CONSULTAS_ESCENARIO = int(os.getenv("CONSULTAS_ESCENARIO", "10000"))
+
 # Precios públicos por millón de tokens (us-east-1, octubre 2026).
 PRECIOS = {
     "bedrock": (Decimal("0.035"), Decimal("0.14")),  # Amazon Nova Micro
@@ -210,6 +215,10 @@ def uso_del_mes() -> dict:
         "costo_promedio": round(costo / consultas, 6) if consultas else 0.0,
         "max_consultas": MAX_CONSULTAS_MES,
         "consultas_restantes": max(0, MAX_CONSULTAS_MES - consultas),
+        # Costo por consulta incluyendo la infraestructura (lo que pide el enunciado):
+        "costo_infra_mes_usd": float(COSTO_INFRA_MES_USD),
+        "costo_por_consulta_escenario_usd": round(float(COSTO_INFRA_MES_USD) / CONSULTAS_ESCENARIO, 6),
+        "costo_por_consulta_real_usd": round((float(COSTO_INFRA_MES_USD) + costo) / consultas, 6) if consultas else None,
     }
 
 

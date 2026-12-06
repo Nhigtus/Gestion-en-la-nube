@@ -53,13 +53,13 @@ session-manager-plugin --version
 ID=$(aws ec2 describe-instances \
   --filters "Name=tag:Equipo,Values=equipo-8" "Name=instance-state-name,Values=running,stopped" \
   --query 'Reservations[0].Instances[0].InstanceId' --output text)
-echo "$ID"     # i-02569431925a36c13
+echo "$ID"     # i-0af475deb13294bb1
 ```
 
 | Dato | Valor / cómo obtenerlo |
 |---|---|
 | Stack | `gtn-equipo-8` |
-| Instancia | `i-02569431925a36c13` |
+| Instancia | `i-0af475deb13294bb1` |
 | IP pública | **cambia en cada encendido** → se lee con el comando de la sección 1 |
 | Token del panel | `aws ssm get-parameter --name /gtn/equipo-8/admin-token --with-decryption --query Parameter.Value --output text` |
 
@@ -69,7 +69,7 @@ echo "$ID"     # i-02569431925a36c13
 
 ```bash
 export AWS_REGION=us-east-1
-ID=i-02569431925a36c13
+ID=i-0af475deb13294bb1
 
 aws ec2 start-instances --instance-ids $ID
 aws ec2 wait instance-running --instance-ids $ID
@@ -129,9 +129,9 @@ Pruebas recomendadas para la demo:
 ## 3. Apagar
 
 ```bash
-aws ec2 stop-instances --instance-ids i-02569431925a36c13
-aws ec2 wait instance-stopped --instance-ids i-02569431925a36c13
-aws ec2 describe-instances --instance-ids i-02569431925a36c13 \
+aws ec2 stop-instances --instance-ids i-0af475deb13294bb1
+aws ec2 wait instance-stopped --instance-ids i-0af475deb13294bb1
+aws ec2 describe-instances --instance-ids i-0af475deb13294bb1 \
   --query 'Reservations[0].Instances[0].State.Name' --output text   # stopped
 ```
 
@@ -148,7 +148,7 @@ Qué pasa al apagar:
 El puerto 22 está cerrado y no hay llaves. Se entra por **Session Manager**:
 
 ```bash
-aws ssm start-session --target i-02569431925a36c13
+aws ssm start-session --target i-0af475deb13294bb1
 ```
 
 Ya dentro (el usuario es `ssm-user`):
@@ -231,8 +231,8 @@ git checkout -b infra/mi-cambio && git add -A && git commit -m "infra: ..." && g
 
 ```bash
 # ¡La EC2 debe estar encendida! Si está apagada, los Outputs con PublicIp hacen fallar el update.
-aws ec2 start-instances --instance-ids i-02569431925a36c13
-aws ec2 wait instance-running --instance-ids i-02569431925a36c13
+aws ec2 start-instances --instance-ids i-0af475deb13294bb1
+aws ec2 wait instance-running --instance-ids i-0af475deb13294bb1
 
 aws cloudformation deploy \
   --template-file iac/main.yaml \
@@ -248,7 +248,7 @@ aws cloudformation describe-stack-events --stack-name gtn-equipo-8 \
   --output table
 
 # al terminar, apagar
-aws ec2 stop-instances --instance-ids i-02569431925a36c13
+aws ec2 stop-instances --instance-ids i-0af475deb13294bb1
 ```
 
 Cosas que **no** se pueden hacer en este laboratorio: crear roles IAM (`iam:CreateRole` denegado) ni
@@ -348,7 +348,8 @@ aws cloudformation describe-stacks --stack-name gtn-equipo-8 \
   --query 'Stacks[0].[StackStatus,Outputs]' --output yaml
 ```
 
-Outputs esperados: `UrlDemo`, `IpPublica`, `PanelAdmin`, `ParametroTokenAdmin`, nombres de tablas.
+Outputs esperados: `ComandoUrlDemo`, `IdInstancia`, `ParametroTokenAdmin`, nombres de tablas.
+La URL vigente del chat y del panel se obtiene con `./iac/url-demo.sh` (la IP cambia en cada arranque).
 
 ---
 
@@ -405,6 +406,6 @@ que vaciar (se eliminaron en el PR #19).
 4. Sacar el token de SSM y abrir chat + panel.
 
 **Al terminar**
-1. `aws ec2 stop-instances --instance-ids i-02569431925a36c13`.
+1. `aws ec2 stop-instances --instance-ids i-0af475deb13294bb1`.
 2. Confirmar `stopped` con `describe-instances`.
 3. Si tocaste infraestructura: `git status` limpio, PR mezclado y CI en verde.

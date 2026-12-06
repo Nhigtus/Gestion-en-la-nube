@@ -131,7 +131,7 @@
       try {
         const r = await fetch("/api/uso");
         const u = await r.json();
-        uso.textContent = `Consultas este mes: ${u.consultas} · costo ${u.costo_usd.toFixed(4)} USD de ${u.tope_usd} USD`;
+        uso.textContent = `Consultas este mes: ${u.consultas} · modelo ${u.costo_usd.toFixed(4)} USD de ${u.tope_usd} USD · infraestructura ≈ ${u.costo_por_consulta_escenario_usd} USD/consulta (escenario 10 000/mes)`;
       } catch (e) { uso.textContent = "Consultas este mes: —"; }
     }
 
